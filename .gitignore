@@ -1,5 +1,31 @@
-node_modules
+# Dependencies
+node_modules/
+**/node_modules/
+package-lock.json
+yarn.lock
+
+# Environment Variables
 .env
-.git
-Dockerfile
-npm-debug.log
+**/.env
+**/.env.local
+**/.env.production
+**/.env.test
+
+# IDE Settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Build Outputs
+dist/
+build/
+*.log
+npm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
