@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+
+ENV HUSKY=0
+
+RUN npm ci --omit=dev --ignore-scripts
+
+COPY . .
+
+EXPOSE 3000
+
+ENV NODE_ENV=production
+
+CMD ["node", "src/server.js"]
