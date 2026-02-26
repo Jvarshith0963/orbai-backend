@@ -1,8 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
+const pinoHttp = require('pino-http');
+
+const logger = require('./config/logger');
+const requestIdMiddleware = require('./middleware/requestId');
+const requestLogger = require('./middleware/requestLogger');
 
 const healthRoutes = require('./modules/health/health.routes');
 const userRoutes = require('./modules/user/user.routes');
@@ -12,20 +16,33 @@ const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
 
-/* ---------- Global Middleware ---------- */
+/* ---------- Core Middleware (ORDER MATTERS) ---------- */
 
+// 1️⃣ Attach Pino to req.log
+app.use(pinoHttp({ logger }));
+
+// 2️⃣ Generate unique request ID
+app.use(requestIdMiddleware);
+
+// 3️⃣ Security middleware
 app.use(helmet());
 
+// 4️⃣ CORS
 app.use(
   cors({
-    origin: 'http://localhost:3000', // frontend URL
-    credentials: true, // REQUIRED for cookies
+    origin: 'http://localhost:3000',
+    credentials: true,
   }),
 );
 
-app.use(morgan('dev'));
+// 5️⃣ Body parser
 app.use(express.json());
+
+// 6️⃣ Cookies
 app.use(cookieParser());
+
+// 7️⃣ Structured request logger (after everything above)
+app.use(requestLogger);
 
 /* ---------- Routes ---------- */
 
@@ -33,11 +50,11 @@ app.use('/api/users', userRoutes);
 app.use('/health', healthRoutes);
 
 /* ---------- 404 Handler ---------- */
-/* Must come AFTER all routes */
+
 app.use(notFound);
 
 /* ---------- Central Error Handler ---------- */
-/* Must be LAST middleware */
+
 app.use(errorHandler);
 
 module.exports = app;

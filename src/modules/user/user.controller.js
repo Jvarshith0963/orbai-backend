@@ -1,11 +1,19 @@
-const User = require('./user.model');
+const prisma = require('../../config/prisma');
+const logger = require('../../config/logger');
 
 /**
  * Get current logged-in user
  */
 const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: {
+        id: true,
+        email: true,
+        createdAt: true,
+      },
+    });
 
     res.status(200).json({
       success: true,
@@ -21,10 +29,15 @@ const getMe = async (req, res, next) => {
  */
 const updateMe = async (req, res, next) => {
   try {
-    const updatedUser = await User.findByIdAndUpdate(req.user.id, req.body, {
-      new: true,
-      runValidators: true,
-    }).select('-password');
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.id },
+      data: req.body,
+      select: {
+        id: true,
+        email: true,
+        createdAt: true,
+      },
+    });
 
     res.status(200).json({
       success: true,
@@ -40,7 +53,13 @@ const updateMe = async (req, res, next) => {
  */
 const getAllUsers = async (req, res, next) => {
   try {
-    const users = await User.find().select('-password');
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        createdAt: true,
+      },
+    });
 
     res.status(200).json({
       success: true,
@@ -57,7 +76,9 @@ const getAllUsers = async (req, res, next) => {
  */
 const deleteUser = async (req, res, next) => {
   try {
-    await User.findByIdAndDelete(req.params.id);
+    await prisma.user.delete({
+      where: { id: req.params.id },
+    });
 
     res.status(200).json({
       success: true,
@@ -73,4 +94,18 @@ module.exports = {
   updateMe,
   getAllUsers,
   deleteUser,
+};
+exports.getUsers = async (req, res) => {
+  try {
+    logger.info('Fetching users from database');
+
+    const users = await prisma.user.findMany();
+
+    logger.info({ count: users.length }, 'Users fetched successfully');
+
+    res.json(users);
+  } catch (error) {
+    logger.error(error, 'Error fetching users');
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
 };

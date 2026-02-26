@@ -26,6 +26,14 @@ const loginUser = async (req, res, next) => {
         message: 'Invalid credentials',
       });
     }
+    req.log.info(
+      {
+        userId: User.id,
+        email: User.email,
+        ip: req.ip,
+      },
+      'User registered successfully',
+    );
 
     //  Generate tokens
     const accessToken = generateAccessToken(user);

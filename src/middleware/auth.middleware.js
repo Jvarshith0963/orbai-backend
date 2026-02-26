@@ -4,15 +4,19 @@ const protect = (req, res, next) => {
   try {
     let token;
 
-    // 1️⃣ Get token from Authorization header
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer ')
-    ) {
-      token = req.headers.authorization.split(' ')[1];
+    const authHeader = req.headers.authorization;
+
+    // 1️⃣ Extract Bearer token
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
     }
 
     if (!token) {
+      req.log?.warn(
+        { ip: req.ip, path: req.originalUrl },
+        'Unauthorized access: Token missing',
+      );
+
       return res.status(401).json({
         success: false,
         message: 'Not authorized, token missing',
@@ -26,11 +30,16 @@ const protect = (req, res, next) => {
     // 2️⃣ Verify token
     const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
 
-    // 3️⃣ Attach user info to request
+    // 3️⃣ Attach user to request
     req.user = decoded;
 
     next();
   } catch (error) {
+    req.log?.warn(
+      { ip: req.ip, path: req.originalUrl, error: error.message },
+      'Unauthorized access: Invalid or expired token',
+    );
+
     return res.status(401).json({
       success: false,
       message: 'Not authorized, invalid or expired token',
