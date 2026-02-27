@@ -1,5 +1,7 @@
 const pino = require('pino');
 
+const isDevelopment = process.env.NODE_ENV !== 'production';
+
 const logger = pino({
   level: process.env.LOG_LEVEL || 'info',
 
@@ -17,10 +19,12 @@ const logger = pino({
     censor: '[REDACTED]',
   },
 
-  transport: {
-    target: 'pino-pretty',
-    options: { colorize: true },
-  },
+  ...(isDevelopment && {
+    transport: {
+      target: 'pino-pretty',
+      options: { colorize: true },
+    },
+  }),
 });
 
 module.exports = logger;

@@ -6,3 +6,38 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  accounts      Account[]
+  subscriptions Subscription[]
+}
+
+model Plan {
+  id    Int    @id @default(autoincrement())
+  name  String
+  price Float
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id     Int @id @default(autoincrement())
+  userId Int
+  planId Int
+
+  user User @relation(fields: [userId], references: [id])
+  plan Plan @relation(fields: [planId], references: [id])
+}
+
+model Account {
+  id     Int    @id @default(autoincrement())
+  userId Int
+  type   String
+
+  user User @relation(fields: [userId], references: [id])
+}
