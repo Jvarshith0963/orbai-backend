@@ -1,10 +1,10 @@
-const { cleanEnv, str, port } = require('envalid');
+import dotenv from 'dotenv';
 
-const env = cleanEnv(process.env, {
-  NODE_ENV: str({
-    choices: ['development', 'production', 'test'],
-  }),
-  PORT: port(),
-});
+dotenv.config();
 
-module.exports = env;
+const env = {
+  PORT: process.env.PORT || 5000,
+  NODE_ENV: process.env.NODE_ENV || 'development',
+};
+
+export default env;

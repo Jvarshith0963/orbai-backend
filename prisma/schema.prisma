@@ -7,14 +7,15 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
+mmodel User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   name      String?
   createdAt DateTime @default(now())
 
-  accounts      Account[]
-  subscriptions Subscription[]
+  accounts        Account[]
+  subscriptions   Subscription[]
+  refreshTokens   RefreshToken[]
 }
 
 model Plan {
@@ -40,4 +41,13 @@ model Account {
   type   String
 
   user User @relation(fields: [userId], references: [id])
+}
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

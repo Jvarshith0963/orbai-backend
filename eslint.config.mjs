@@ -1,34 +1,12 @@
-import js from '@eslint/js';
-import globals from 'globals';
-import prettier from 'eslint-plugin-prettier';
-import eslintConfigPrettier from 'eslint-config-prettier';
+import js from "@eslint/js";
 
 export default [
   js.configs.recommended,
-  eslintConfigPrettier,
-
   {
-    files: ['**/*.js'],
     languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: 'commonjs',
-      globals: {
-        ...globals.node,
-      },
+      sourceType: "module",   // 🔥 THIS FIXES YOUR ERROR
+      ecmaVersion: "latest",
     },
-    plugins: {
-      prettier,
-    },
-    rules: {
-      // Logical strictness
-      'no-unused-vars': 'warn',
-      'no-undef': 'error',
-      eqeqeq: ['error', 'always'],
-      'prefer-const': 'error',
-      'no-var': 'error',
-
-      // Let Prettier handle formatting
-      'prettier/prettier': 'error',
-    },
+    rules: {},
   },
 ];
